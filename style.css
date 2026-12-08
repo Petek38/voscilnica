@@ -1,28 +1,33 @@
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-body {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: radial-gradient(
-        circle at center,
-        #174c3d,
-        #061b16 80%
-    );
-    font-family: Georgia, serif;
+html, body {
+    width: 100%;
+    height: 100%;
     overflow: hidden;
+}
+
+body {
+    position: relative;
+    display: grid;
+    place-items: center;
+
+    background: #06251d;
     color: white;
+    font-family: Georgia, serif;
 }
 
 #three-container {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 0;
+    pointer-events: none;
 }
 
 #three-container canvas {
@@ -31,101 +36,159 @@ body {
     height: 100%;
 }
 
+.vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+
+    background: radial-gradient(
+        ellipse at center,
+        transparent 30%,
+        rgba(0, 15, 11, 0.5) 100%
+    );
+}
+
 .card {
     position: relative;
     z-index: 2;
-    width: 90%;
-    max-width: 550px;
-    padding: 50px 35px;
+
+    width: min(90%, 520px);
+    padding: 45px 35px;
+
     text-align: center;
 
-    background: rgba(5, 35, 26, 0.72);
-    backdrop-filter: blur(12px);
+    background: rgba(15, 59, 45, 0.88);
+    backdrop-filter: blur(15px);
 
-    border: 2px solid #d5b66b;
-    border-radius: 25px;
+    border: 1px solid #d5b66b;
+    border-radius: 24px;
 
     box-shadow:
-        0 0 40px rgba(0,0,0,0.5),
-        0 0 30px rgba(255,215,100,0.15);
+        0 20px 70px rgba(0,0,0,0.4),
+        0 0 40px rgba(218,175,82,0.12);
 
-    animation: appear 1.5s ease;
+    animation: appear 1.2s ease both;
 }
 
-.stars {
+.decoration {
     color: #f8d77a;
-    font-size: 25px;
-    margin-bottom: 20px;
+    font-size: 24px;
+    letter-spacing: 12px;
+    margin-bottom: 15px;
 }
 
-.tree {
-    font-size: 85px;
-    animation: swing 3s infinite ease-in-out;
+.small-tree {
+    font-size: 65px;
+    margin-bottom: 10px;
+    animation: treeSwing 4s ease-in-out infinite;
 }
 
 h1 {
-    font-size: 48px;
     color: #f8d77a;
-    margin: 20px 0;
-    text-shadow: 0 0 15px #e6b94f;
+    font-size: clamp(32px, 7vw, 48px);
+    margin-bottom: 20px;
+
+    text-shadow: 0 0 20px rgba(248,215,122,0.4);
 }
 
 .divider {
-    color: #f8d77a;
-    margin: 20px;
-    font-size: 25px;
+    color: #e8c66c;
+    font-size: 22px;
+    margin: 20px 0;
 }
 
 p {
-    font-size: 19px;
-    line-height: 1.8;
     color: #f5f0e5;
+    font-size: 18px;
+    line-height: 1.9;
 }
 
 h2 {
     color: #f8d77a;
+    font-size: 23px;
     margin-top: 30px;
-    font-size: 25px;
 }
 
 .signature {
     margin-top: 25px;
-    font-size: 20px;
+    font-size: 19px;
     font-style: italic;
 }
 
 .footer {
-    margin-top: 35px;
-    font-size: 14px;
     color: #d5b66b;
+    font-size: 13px;
+    margin-top: 35px;
 }
 
 @keyframes appear {
     from {
         opacity: 0;
-        transform: translateY(40px);
+        transform: translateY(25px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-@keyframes swing {
+@keyframes treeSwing {
     0%, 100% {
-        transform: rotate(-5deg);
+        transform: rotate(-3deg);
     }
+
     50% {
-        transform: rotate(5deg);
+        transform: rotate(3deg);
     }
 }
 
 @media (max-width: 500px) {
-    h1 {
-        font-size: 36px;
+    .card {
+        padding: 35px 22px;
     }
 
     p {
         font-size: 16px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    .footer {
+        font-size: 11px;
+    }
+}
+
+@media (max-height: 650px) {
+    .card {
+        padding: 20px;
+    }
+
+    .small-tree {
+        font-size: 45px;
+        margin-bottom: 0;
+    }
+
+    h1 {
+        margin-bottom: 10px;
+    }
+
+    .divider {
+        margin: 10px;
+    }
+
+    h2 {
+        margin-top: 15px;
+    }
+
+    .signature {
+        margin-top: 12px;
+    }
+
+    .footer {
+        margin-top: 15px;
     }
 }

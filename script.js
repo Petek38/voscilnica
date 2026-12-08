@@ -1,16 +1,17 @@
+
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 // SCENE
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(
-    65,
+    60,
     window.innerWidth / window.innerHeight,
     0.1,
     100
 );
 
-camera.position.z = 9;
+camera.position.set(0, 0, 12);
 
 // RENDERER
 const renderer = new THREE.WebGLRenderer({
@@ -18,85 +19,129 @@ const renderer = new THREE.WebGLRenderer({
     antialias: true
 });
 
-renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(
     Math.min(window.devicePixelRatio, 2)
+);
+
+renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
 );
 
 document
     .getElementById('three-container')
     .appendChild(renderer.domElement);
 
-// LIGHTS
-const ambient = new THREE.AmbientLight(0xffffff, 1.5);
-scene.add(ambient);
+// LIGHTING
+scene.add(new THREE.AmbientLight(0xffffff, 1.5));
 
-const goldLight = new THREE.PointLight(0xffcc66, 30);
-goldLight.position.set(3, 4, 5);
-scene.add(goldLight);
+const light = new THREE.PointLight(0xffcc66, 40);
+light.position.set(-5, 5, 5);
+scene.add(light);
 
-// 3D CHRISTMAS TREE
+// CHRISTMAS TREE
 const tree = new THREE.Group();
 
 const greenMaterial = new THREE.MeshStandardMaterial({
-    color: 0x087a43,
-    roughness: 0.4,
-    metalness: 0.1
+    color: 0x08723b,
+    roughness: 0.7
 });
 
+// Tree layers
 for (let i = 0; i < 4; i++) {
-    const geometry = new THREE.ConeGeometry(
-        1.8 - i * 0.3,
-        2.2,
-        32
-    );
-
     const cone = new THREE.Mesh(
-        geometry,
+        new THREE.ConeGeometry(
+            1.5 - i * 0.22,
+            1.8,
+            32
+        ),
         greenMaterial
     );
 
-    cone.position.y = i * 0.95 - 1.2;
+    cone.position.y = i * 0.9 - 1.2;
     tree.add(cone);
 }
 
-// TREE STAR
-const starGeometry = new THREE.OctahedronGeometry(0.35);
+// Tree trunk
+const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.25, 0.8, 16),
+    new THREE.MeshStandardMaterial({ color: 0x754421 })
+);
 
-const starMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffd45c,
-    emissive: 0xffaa00,
-    emissiveIntensity: 2
-});
+trunk.position.y = -2.2;
+tree.add(trunk);
 
-const star = new THREE.Mesh(starGeometry, starMaterial);
-star.position.y = 3.1;
+// STAR
+const star = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.3),
+    new THREE.MeshStandardMaterial({
+        color: 0xffd75e,
+        emissive: 0xffb000,
+        emissiveIntensity: 2
+    })
+);
+
+star.position.y = 2.5;
 tree.add(star);
 
-// TREE POSITION
-tree.position.set(-3.5, 0, -1);
-tree.scale.setScalar(0.8);
+// ORNAMENTS
+const ornamentColors = [
+    0xffd45c,
+    0xc8324a,
+    0xffffff,
+    0x4abf91
+];
+
+for (let i = 0; i < 18; i++) {
+    const y = Math.random() * 3.6 - 1.4;
+    const radius = 1.5 - (y + 1.2) * 0.22;
+
+    const angle = Math.random() * Math.PI * 2;
+
+    const ornament = new THREE.Mesh(
+        new THREE.SphereGeometry(0.09, 12, 12),
+        new THREE.MeshStandardMaterial({
+            color: ornamentColors[i % 4],
+            emissive: ornamentColors[i % 4],
+            emissiveIntensity: 0.5,
+            metalness: 0.5,
+            roughness: 0.2
+        })
+    );
+
+    ornament.position.set(
+        Math.cos(angle) * radius,
+        y,
+        Math.sin(angle) * radius
+    );
+
+    tree.add(ornament);
+}
+
+// Place tree to the left of the card
+tree.position.set(-5.1, -0.3, -1.5);
+tree.scale.setScalar(0.9);
 
 scene.add(tree);
 
-// SNOW PARTICLES
-const snowCount = 1800;
+// SNOW
+const snowCount = 1400;
 
 const snowGeometry = new THREE.BufferGeometry();
 const snowPositions = new Float32Array(snowCount * 3);
-const snowSpeeds = [];
+const snowSpeeds = new Float32Array(snowCount);
 
 for (let i = 0; i < snowCount; i++) {
     snowPositions[i * 3] =
         (Math.random() - 0.5) * 25;
 
     snowPositions[i * 3 + 1] =
-        Math.random() * 18 - 9;
+        (Math.random() - 0.5) * 18;
 
     snowPositions[i * 3 + 2] =
-        (Math.random() - 0.5) * 15;
+        (Math.random() - 0.5) * 10;
 
-    snowSpeeds.push(0.01 + Math.random() * 0.025);
+    snowSpeeds[i] = 0.008 + Math.random() * 0.02;
 }
 
 snowGeometry.setAttribute(
@@ -104,58 +149,52 @@ snowGeometry.setAttribute(
     new THREE.BufferAttribute(snowPositions, 3)
 );
 
-const snowMaterial = new THREE.PointsMaterial({
-    color: 0xffffff,
-    size: 0.045,
-    transparent: true,
-    opacity: 0.85
-});
-
 const snow = new THREE.Points(
     snowGeometry,
-    snowMaterial
+    new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.045,
+        transparent: true,
+        opacity: 0.85
+    })
 );
 
 scene.add(snow);
 
-// GOLDEN PARTICLES
-const sparkleGeometry = new THREE.BufferGeometry();
-const sparklePositions = [];
+// GOLDEN STARS
+const starCount = 120;
+const starPositions = new Float32Array(starCount * 3);
 
-for (let i = 0; i < 150; i++) {
-    sparklePositions.push(
-        (Math.random() - 0.5) * 20,
-        (Math.random() - 0.5) * 12,
-        (Math.random() - 0.5) * 8
-    );
+for (let i = 0; i < starCount; i++) {
+    starPositions[i * 3] = (Math.random() - 0.5) * 22;
+    starPositions[i * 3 + 1] = (Math.random() - 0.5) * 14;
+    starPositions[i * 3 + 2] = -2;
 }
 
-sparkleGeometry.setAttribute(
+const starGeometry = new THREE.BufferGeometry();
+
+starGeometry.setAttribute(
     'position',
-    new THREE.Float32BufferAttribute(sparklePositions, 3)
+    new THREE.BufferAttribute(starPositions, 3)
 );
 
-const sparkleMaterial = new THREE.PointsMaterial({
-    color: 0xffd36b,
-    size: 0.055,
-    transparent: true,
-    opacity: 0.9
-});
-
-const sparkles = new THREE.Points(
-    sparkleGeometry,
-    sparkleMaterial
+const goldenStars = new THREE.Points(
+    starGeometry,
+    new THREE.PointsMaterial({
+        color: 0xffd36b,
+        size: 0.055,
+        transparent: true,
+        opacity: 0.8
+    })
 );
 
-scene.add(sparkles);
+scene.add(goldenStars);
 
 // MOUSE INTERACTION
 let mouseX = 0;
-let mouseY = 0;
 
 window.addEventListener('mousemove', (event) => {
-    mouseX = (event.clientX / window.innerWidth - 0.5) * 0.5;
-    mouseY = (event.clientY / window.innerHeight - 0.5) * 0.5;
+    mouseX = (event.clientX / window.innerWidth - 0.5);
 });
 
 // ANIMATION
@@ -165,31 +204,41 @@ function animate() {
     const positions = snow.geometry.attributes.position.array;
 
     for (let i = 0; i < snowCount; i++) {
-        positions[i * 3 + 1] -= snowSpeeds[i];
+        const index = i * 3;
 
-        if (positions[i * 3 + 1] < -9) {
-            positions[i * 3 + 1] = 9;
+        positions[index + 1] -= snowSpeeds[i];
+        positions[index] += Math.sin(
+            performance.now() * 0.0005 + i
+        ) * 0.002;
+
+        if (positions[index + 1] < -9) {
+            positions[index + 1] = 9;
+            positions[index] = (Math.random() - 0.5) * 25;
         }
     }
 
     snow.geometry.attributes.position.needsUpdate = true;
 
-    tree.rotation.y += 0.003;
+    // Tree animation
+    tree.rotation.y += 0.002;
+    tree.rotation.z = Math.sin(
+        performance.now() * 0.0005
+    ) * 0.015;
+
+    tree.rotation.y += mouseX * 0.0005;
+
+    // Star animation
     star.rotation.y += 0.015;
 
-    sparkles.rotation.y += 0.0005;
-
-    camera.position.x += (mouseX - camera.position.x) * 0.02;
-    camera.position.y += (-mouseY - camera.position.y) * 0.02;
-
-    camera.lookAt(0, 0, 0);
+    // Golden particles
+    goldenStars.rotation.z += 0.0001;
 
     renderer.render(scene, camera);
 }
 
 animate();
 
-// RESPONSIVE
+// RESIZE
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
@@ -197,5 +246,9 @@ window.addEventListener('resize', () => {
     renderer.setSize(
         window.innerWidth,
         window.innerHeight
+    );
+
+    renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio, 2)
     );
 });
